@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
   <meta charset="utf-8">
-  <title>电子印章 Demo</title>
+  <title>Tracing Treasure 軌道尋寶 Demo</title>
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <style>
     :root { color-scheme: light dark; --bg:#fff; --fg:#111; --muted:#666; --brand:#2e7dff; --card:#f6f7f9; }
@@ -22,17 +22,17 @@
 <body>
   <header>
     <div class="stack">
-      <strong>电子印章 Demo</strong>
-      <span class="muted">本地缓存，扫二维码即领取</span>
+      <strong>Tracing Treasure 軌道尋寶 Demo</strong>
+      <span class="muted">Scan QR code to redeem!</span>
     </div>
   </header>
 
   <main>
     <!-- 首页视图：展示已领取的奖励 -->
     <section id="homeView" hidden>
-      <h2>我的已领取奖励</h2>
+      <h2>Collections</h2>
       <div id="claimedList" class="grid"></div>
-      <div id="emptyState" class="empty" hidden>还没有领取记录。请扫码任意点位的二维码试试。</div>
+      <div id="emptyState" class="empty" hidden>No Records</div>
 
       <hr style="margin:24px 0; opacity:.3">
       <details>
@@ -45,11 +45,11 @@
 
     <!-- 领取成功视图：扫码带 id 参数时显示 -->
     <section id="claimView" hidden>
-      <h2 id="claimTitle">已领取</h2>
+      <h2 id="claimTitle">Claimed</h2>
       <img id="claimImg" class="thumb" alt="">
       <p id="claimMsg" class="muted"></p>
       <div class="stack">
-        <a class="btn" href="#" id="backHomeBtn">返回主页</a>
+        <a class="btn" href="#" id="backHomeBtn">Back</a>
       </div>
     </section>
   </main>
@@ -57,10 +57,10 @@
   <script>
     // 1) 奖励配置：按需修改/新增
     const REWARDS = {
-      "R001": { name: "城市系列 · 市政广场章", img: "https://picsum.photos/seed/r001/400" },
-      "R002": { name: "城市系列 · 博物馆章",   img: "https://picsum.photos/seed/r002/400" },
-      "R003": { name: "咖啡巡礼 · A 咖啡店章", img: "https://picsum.photos/seed/r003/400" },
-      "R004": { name: "咖啡巡礼 · B 咖啡店章", img: "https://picsum.photos/seed/r004/400" }
+      "R001": { name: "Ding Ding Cat 1", img: "https://picsum.photos/seed/r001/400" },
+      "R002": { name: "Ding Ding Cat 2",   img: "https://picsum.photos/seed/r002/400" },
+      "R003": { name: "Ding Ding Cat 3", img: "https://picsum.photos/seed/r003/400" },
+      "R004": { name: "Ding Ding Cat 4", img: "https://picsum.photos/seed/r004/400" }
     };
 
     // 2) 本地存储工具（localStorage 作为“用户缓存”）
@@ -184,3 +184,4 @@
   </script>
 </body>
 </html>
+
