@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <title>电子印章 Demo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <style>
+    :root { color-scheme: light dark; --bg:#fff; --fg:#111; --muted:#666; --brand:#2e7dff; --card:#f6f7f9; }
+    body { font-family: -apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Helvetica,Arial,sans-serif; margin:0; background:var(--bg); color:var(--fg); }
+    header { padding:16px; border-bottom:1px solid #e5e7eb; position:sticky; top:0; background:var(--bg); }
+    main { max-width:720px; margin:0 auto; padding:16px; }
+    .btn { display:inline-block; padding:10px 14px; background:var(--brand); color:#fff; border-radius:8px; text-decoration:none; border:0; }
+    .btn.secondary { background:#e5e7eb; color:#111; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(160px,1fr)); gap:12px; }
+    .card { background:var(--card); border-radius:12px; padding:12px; display:flex; flex-direction:column; gap:8px; }
+    img.thumb { width:100%; aspect-ratio:1/1; object-fit:cover; border-radius:8px; background:#ddd; }
+    .muted { color:var(--muted); font-size:13px; }
+    .empty { text-align:center; padding:32px 12px; color:var(--muted); }
+    .stack { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="stack">
+      <strong>电子印章 Demo</strong>
+      <span class="muted">本地缓存，扫二维码即领取</span>
+    </div>
+  </header>
+
+  <main>
+    <!-- 首页视图：展示已领取的奖励 -->
+    <section id="homeView" hidden>
+      <h2>我的已领取奖励</h2>
+      <div id="claimedList" class="grid"></div>
+      <div id="emptyState" class="empty" hidden>还没有领取记录。请扫码任意点位的二维码试试。</div>
+
+      <hr style="margin:24px 0; opacity:.3">
+      <details>
+        <summary>开发调试区（可选）</summary>
+        <p class="muted">可点击模拟领取某个奖励，或清空本地缓存。</p>
+        <div id="allRewards" class="grid"></div>
+        <button class="btn secondary" id="resetBtn">清空本地记录</button>
+      </details>
+    </section>
+
+    <!-- 领取成功视图：扫码带 id 参数时显示 -->
+    <section id="claimView" hidden>
+      <h2 id="claimTitle">已领取</h2>
+      <img id="claimImg" class="thumb" alt="">
+      <p id="claimMsg" class="muted"></p>
+      <div class="stack">
+        <a class="btn" href="#" id="backHomeBtn">返回主页</a>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // 1) 奖励配置：按需修改/新增
+    const REWARDS = {
+      "R001": { name: "城市系列 · 市政广场章", img: "https://picsum.photos/seed/r001/400" },
+      "R002": { name: "城市系列 · 博物馆章",   img: "https://picsum.photos/seed/r002/400" },
+      "R003": { name: "咖啡巡礼 · A 咖啡店章", img: "https://picsum.photos/seed/r003/400" },
+      "R004": { name: "咖啡巡礼 · B 咖啡店章", img: "https://picsum.photos/seed/r004/400" }
+    };
+
+    // 2) 本地存储工具（localStorage 作为“用户缓存”）
+    const STORAGE_KEY = "claimedRewards.v1";
+    function getClaims() {
+      try { return JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}"); }
+      catch(e){ return {}; }
+    }
+    function saveClaim(id) {
+      const claims = getClaims();
+      if (!claims[id]) claims[id] = { at: new Date().toISOString() };
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(claims));
+      return claims[id];
+    }
+    function clearClaims() {
+      localStorage.removeItem(STORAGE_KEY);
+    }
+
+    // 3) 视图切换
+    const homeView = document.getElementById('homeView');
+    const claimView = document.getElementById('claimView');
+    function show(section) {
+      homeView.hidden  = section !== 'home';
+      claimView.hidden = section !== 'claim';
+    }
+
+    // 4) 渲染首页
+    function renderHome() {
+      const claimedList = document.getElementById('claimedList');
+      const emptyState  = document.getElementById('emptyState');
+      const claims = getClaims();
+      const ids = Object.keys(claims);
+
+      claimedList.innerHTML = "";
+      if (ids.length === 0) {
+        emptyState.hidden = false;
+      } else {
+        emptyState.hidden = true;
+        ids.forEach(id => {
+          const meta = REWARDS[id] || { name: 未知奖励 ${id}, img: "https://picsum.photos/seed/unknown/400" };
+          const time = new Date(claims[id].at);
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.innerHTML = 
+            <img class="thumb" src="${meta.img}" alt="${meta.name}">
+            <strong>${meta.name}</strong>
+            <div class="muted">领取时间：${time.toLocaleString()}</div>
+          ;
+          claimedList.appendChild(card);
+        });
+      }
+
+      // 开发调试区：展示所有奖励并可一键“模拟领取”
+      const allWrap = document.getElementById('allRewards');
+      allWrap.innerHTML = "";
+      Object.entries(REWARDS).forEach(([id, meta]) => {
+        const card = document.createElement('div');
+        card.className = 'card';
+        const claimed = !!claims[id];
+        card.innerHTML = 
+          <img class="thumb" src="${meta.img}" alt="${meta.name}">
+          <strong>${meta.name}</strong>
+          <button class="btn ${claimed ? 'secondary' : ''}" data-id="${id}">
+            ${claimed ? '已领取' : '模拟领取'}
+          </button>
+        ;
+        const btn = card.querySelector('button');
+        btn.onclick = () => {
+          saveClaim(id);
+          renderHome();
+        };
+        allWrap.appendChild(card);
+      });
+    }
+
+    // 5) 处理扫码领取（URL ?id=...）
+    function handleClaimFromURL() {
+      const params = new URLSearchParams(location.search);
+      const id = params.get('id');
+      if (!id) return false;
+
+      const existed = !!getClaims()[id];
+      const record = saveClaim(id);
+      const meta = REWARDS[id] || { name: 奖励 ${id}, img: "https://picsum.photos/seed/"+encodeURIComponent(id)+"/400" };
+
+      document.getElementById('claimTitle').textContent = existed ? '已领取过' : '领取成功';
+      document.getElementById('claimImg').src = meta.img;
+      document.getElementById('claimImg').alt = meta.name;
+      document.getElementById('claimMsg').textContent = existed
+        ? ${meta.name} 之前已领取（${new Date(record.at).toLocaleString()}）。
+        : 你已获得：${meta.name};
+      document.getElementById('backHomeBtn').onclick = (e) => {
+        e.preventDefault();
+        // 去掉地址中的 ?id= 参数并回到首页
+        history.replaceState({}, '', location.pathname);
+        show('home');
+        renderHome();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      };
+
+      show('claim');
+      return true;
+    }
+
+    // 6) 重置按钮
+    document.getElementById('resetBtn')?.addEventListener('click', () => {
+      if (confirm('确定清空本地领取记录？')) {
+        clearClaims();
+        renderHome();
+      }
+    });
+
+    // 7) 启动逻辑
+    (function init(){
+      const claimed = handleClaimFromURL();
+      if (!claimed) {
+        show('home');
+        renderHome();
+      }
+    })();
+  </script>
+</body>
+</html>
